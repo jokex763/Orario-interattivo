@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Orario Classe</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #eef2f7;
+    text-align: center;
+    padding: 30px;
+  }
+  h1 { color: #1a5e95; margin-bottom: 20px; }
+  input, select, button {
+    padding: 8px;
+    margin: 5px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+  table {
+    margin: 20px auto;
+    border-collapse: collapse;
+    width: 90%;
+    max-width: 1000px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.15);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    font-weight: 600;
+  }
+  th { background-color: #2c7ac9; color: white; }
+  td:empty { background-color: #f5f8fc; }
+</style>
+</head>
+<body>
+
+<h1>📘 Orario Classe <input type="text" id="classeInput" placeholder="es. 4G"></h1>
+
+<div>
+  <label for="giorno">Giorno:</label>
+  <select id="giorno">
+    <option>Lunedì</option><option>Martedì</option>
+    <option>Mercoledì</option><option>Giovedì</option>
+    <option>Venerdì</option>
+  </select>
+  <label for="ora">Ora:</label>
+  <select id="ora">
+    <option value="1">1ª ora</option><option value="2">2ª ora</option>
+    <option value="3">3ª ora</option><option value="4">4ª ora</option>
+    <option value="5">5ª ora</option><option value="6">6ª ora</option>
+    <option value="7">7ª ora</option>
+  </select>
+  <input type="text" id="materia" placeholder="Materia / Docente">
+  <button onclick="inserisci()">Inserisci</button>
+</div>
+
+<table id="tabella">
+  <thead>
+    <tr>
+      <th>Orario</th>
+      <th>Lunedì</th>
+      <th>Martedì</th>
+      <th>Mercoledì</th>
+      <th>Giovedì</th>
+      <th>Venerdì</th>
+    </tr>
+  </thead>
+  <tbody>
+  </tbody>
+</table>
+
+<script>
+const orari = [
+  "08:00 - 09:00","09:00 - 10:00","10:00 - 11:00",
+  "11:00 - 12:00","12:00 - 13:00","13:00 - 14:00","14:00 - 15:00"
+];
+const giorni = ["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì"];
+const colori = {};
+function coloreCasuale() {
+  const hue = Math.floor(Math.random() * 360);
+  return `hsl(${hue}, 75%, 70%)`;
+}
+const tbody = document.querySelector("tbody");
+orari.forEach((o, i) => {
+  const tr = document.createElement("tr");
+  const th = document.createElement("th");
+  th.textContent = o;
+  tr.appendChild(th);
+  for (let j=0; j<5; j++){
+    const td = document.createElement("td");
+    td.dataset.giorno = j;
+    td.dataset.ora = i;
+    tr.appendChild(td);
+  }
+  tbody.appendChild(tr);
+});
+function inserisci() {
+  const giornoSel = document.getElementById("giorno").selectedIndex;
+  const oraSel = parseInt(document.getElementById("ora").value) - 1;
+  const materia = document.getElementById("materia").value.trim();
+  if(!materia) return alert("Inserisci una materia");
+  const cella = document.querySelector(`td[data-giorno="${giornoSel}"][data-ora="${oraSel}"]`);
+  if(cella){
+    cella.textContent = materia;
+    if(!colori[materia]) colori[materia] = coloreCasuale();
+    cella.style.backgroundColor = colori[materia];
+  }
+  // Passa automaticamente all'ora successiva
+  let nuovaOra = oraSel + 1;
+  let nuovoGiorno = giornoSel;
+  if (nuovaOra >= 7) { nuovaOra = 0; nuovoGiorno = (giornoSel + 1) % 5; }
+  document.getElementById("giorno").selectedIndex = nuovoGiorno;
+  document.getElementById("ora").value = (nuovaOra + 1).toString();
+  document.getElementById("materia").value = "";
+}
+</script>
+
+</body>
+</html>
